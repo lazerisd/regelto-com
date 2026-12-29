@@ -102,7 +102,7 @@ function write(el, gap) {
 }
 if (!calm && 'IntersectionObserver' in window) {
   const h1 = document.querySelector('h1'); write(h1, 26); h1.classList.add('on');
-  document.querySelectorAll('section:not(.hero) h2').forEach(h => { write(h, h.closest('.say') ? 20 : 26); seen(h, () => h.classList.add('on'), .3); });
+  document.querySelectorAll('section:not(.hero) h2').forEach(h => { if (h.closest('.doc')) return; write(h, h.closest('.say') ? 20 : 26); seen(h, () => h.classList.add('on'), .3); });
   const low = el => el.getBoundingClientRect().top > innerHeight * .92;
   const show = (el, cls, wait) => {
     if (!low(el)) return;
@@ -150,8 +150,12 @@ if ($('sum')) {
   };
   const run = () => {
     const {kw, kwh} = val, on = document.querySelector('[name=shift]:checked'), [hMin, hMax] = on.value.split(',').map(Number);
-    if (!(kw > 0) || !(kwh > 0)) {
-      put('say', 'Įrašykite abu skaičius'); put('more', 'Juos rasite elektros sąskaitoje.'); show(0); letter(''); return;
+    const none = !(kw > 0) || !(kwh > 0), odd = !none && kwh > kw * 744;   // 744 val. per mėnesį
+    $('sum').style.visibility = none || odd ? 'hidden' : '';
+    if (none || odd) {
+      put('say', none ? 'Įrašykite abu skaičius' : 'Patikrinkite skaičius');
+      put('more', none ? 'Juos rasite elektros sąskaitoje.' : `Su ${nf.format(kw)} kW galia per mėnesį paprastai sunaudojama ne daugiau kaip ${nf.format(kw * 744)} kWh.`);
+      ['rW', 'rS', 'rNow', 'rOff', 'rKeep'].forEach(i => put(i, '-')); show(0); letter(''); return;
     }
     const need = h => Math.min(kw, Math.max(5, Math.ceil(kwh / h * 1.15)));
     const lo = kw - need(hMin), hi = kw - need(hMax), mid = Math.round((lo + hi) / 2), r = n => Math.round(n * KW_YEAR / 100) * 100;
@@ -165,12 +169,12 @@ if ($('sum')) {
       put('say', 'Tiek per metus galbūt mokate be reikalo');
       put('more', `${mine ? 'Apytiksliai' : 'Pavyzdys: apytiksliai'} ${lo < 5 ? 'iki' : 'nuo ' + eur(r(lo)) + ' iki'} ${eur(r(hi))}, be PVM.`);
     }
-    put('rW', nf.format(mid) + ' kW'); put('rS', 'apie ' + eur(r(mid)));
-    put('rNow', nf.format(kw) + ' kW'); put('rOff', nf.format(mid) + ' kW'); put('rKeep', nf.format(kw - mid) + ' kW');
+    put('rW', 'apie ' + nf.format(mid) + ' kW'); put('rS', 'apie ' + eur(r(mid)));
+    put('rNow', nf.format(kw) + ' kW'); put('rOff', 'apie ' + nf.format(mid) + ' kW'); put('rKeep', 'apie ' + nf.format(kw - mid) + ' kW');
     letter(mine ? `Leistinoji galia: ${kw} kW\nDaugiausia per mėnesį: ${kwh} kWh\nDarbo laikas: ${on.parentNode.textContent.trim()}\n\n` : '');
   };
   for (const k of ['kw', 'kwh']) {
-    $(k + 'R').addEventListener('input', e => { mine = true; const [a, b] = R[k]; val[k] = nice(a * (b / a) ** (e.target.value / 1000)); $(k).value = nf.format(val[k]); e.target.setAttribute('aria-valuetext', nf.format(val[k])); fill(e.target); run(); });
+    $(k + 'R').addEventListener('input', e => { mine = true; const [a, b] = R[k]; val[k] = nice(a * (b / a) ** (e.target.value / 1000)); $(k).value = nf.format(val[k]); e.target.setAttribute('aria-valuetext', nf.format(val[k]) + (k === 'kw' ? ' kW' : ' kWh')); fill(e.target); run(); });
     $(k).addEventListener('input', e => { mine = true; val[k] = Math.min(k === 'kw' ? 20000 : 2e7, parse(e.target.value)); knob(k); run(); });
     $(k).addEventListener('blur', () => { if (val[k] > 0) $(k).value = nf.format(val[k]); });
     knob(k);
@@ -202,10 +206,10 @@ if ($('cols')) {
   pick(2);
   const money = glide(v => { $('save').textContent = eur(v) + ' per metus'; });
   const set = () => {
-    const p = +$('keep').value, spare = p - peak, pc = Math.round(spare / peak * 100);
+    const p = +$('keep').value, spare = p - peak, pc = Math.floor(spare / peak * 100);
     $('new').style.bottom = $('cut').style.bottom = p / top * 100 + '%'; $('cut').style.height = (now - p) / top * 100 + '%';
     $('newT').textContent = `Paliekame ${p} kW`; $('keepT').textContent = p + ' kW'; money((now - p) * KW_YEAR); fill($('keep'));
-    $('adv').textContent = (pc < 10 ? 'Per rizikinga: ' : pc <= 20 ? 'Tokios galios ir siūlytume: ' : 'Saugu, bet dalį mokate be reikalo: ') + `virš didžiausio poreikio lieka ${pc}\u00a0% atsargos.`;
+    $('adv').textContent = (pc < 10 ? 'Atsarga per maža: ' : pc <= 20 ? 'Tokios galios ir siūlytume: ' : 'Atsarga didelė, dalį mokate be reikalo: ') + `virš didžiausio poreikio lieka ${pc}\u00a0% atsargos.`;
   };
   $('keep').addEventListener('input', set); set(); demo($('keep'), 250, 131, set, 2000);
 }
