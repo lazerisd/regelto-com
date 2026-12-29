@@ -249,7 +249,7 @@ document.querySelectorAll('.logo').forEach(l => {
 });
 
 /* Temų skaičiuoklės */
-const kws = t => { t = t.replace(/\s/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)) t = t.replace(/\./g, ''); return Math.min(99999, Math.max(0, parseFloat(t.replace(',', '.')) || 0)); };
+const kws = (t, max = 99999) => { t = t.replace(/\s/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)) t = t.replace(/\./g, ''); return Math.min(max, Math.max(0, parseFloat(t.replace(',', '.')) || 0)); };
 const k1 = n => n.toLocaleString('lt-LT', {maximumFractionDigits: 1});
 if ($('vS')) {
   const show = roll($('vS'), 6), run = () => {
@@ -275,4 +275,12 @@ if ($('mS')) {
     $('mSMore').textContent = k ? `${k1(k)} kW x 3,05 € x 12 mėnesių, be PVM.` : 'Dabartinė galia minus nauja.';
   };
   $('mK').addEventListener('input', run); run();
+}
+if ($('gS')) {
+  const show = roll($('gS'), 7), eur = n => n.toLocaleString('lt-LT', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}), run = () => {
+    const k = kws($('gK').value), e = kws($('gE').value, 1e9), k2 = k.toLocaleString('lt-LT', {maximumFractionDigits: 2}), m = Math.round(k * 305) / 100; show(k * KW_YEAR);
+    $('gSSay').textContent = k ? 'Tiek per metus mokate už galią' : 'Įrašykite leistinąją galią';
+    $('gSMore').textContent = k ? `${k2} kW x 3,05 € = ${eur(m)} € per mėnesį, be PVM.` + (e >= 1 ? ` Prie kiekvienos sunaudotos kWh tai prideda ${k1(m / e * 100)} ct.` : '') : 'Ją rasite sutartyje arba sąskaitoje.';
+  };
+  ['gK', 'gE'].forEach(i => $(i).addEventListener('input', run)); run();
 }
