@@ -260,6 +260,14 @@ if ($('vS')) {
   };
   ['vL', 'vM'].forEach(i => $(i).addEventListener('input', run)); run();
 }
+if ($('uS')) {
+  const show = roll($('uS'), 7), run = () => {
+    const k = kws($('uK').value); show(k * 3.05 * 9);
+    $('uSSay').textContent = k ? 'Tiek per metus nemokėtumėte su lengvata' : 'Įrašykite kilovatus';
+    $('uSMore').textContent = k ? `${k1(k)} kW x 3,05 € x 9 mėnesiai, be PVM.` : 'Juos rasite sutartyje arba sąskaitoje.';
+  };
+  $('uK').addEventListener('input', run); run();
+}
 if ($('mS')) {
   const show = roll($('mS'), 7), run = () => {
     const k = kws($('mK').value); show(k * KW_YEAR);

@@ -123,3 +123,4 @@ footer a{color:var(--wine)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .tema .crumb{font-size:15px!important;color:var(--grey)}.tema .crumb a{color:var(--wine)}.calc.in-doc{grid-column:2;max-width:44em;width:100%;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:30px}.tema .toc{grid-row:1/5}.doc .in-doc h2{font-size:clamp(21px,1.75vw,24px)}.doc ol.nr{margin:0 0 14px;padding-left:24px}.doc ol.nr li{margin-bottom:10px}.doc ol.nr li::marker{color:var(--rose);font-weight:600}.txts small{font-size:14.5px;color:var(--grey)}.txts .c3 td:nth-child(2),.txts .c3 th:nth-child(2){text-align:right;white-space:nowrap}footer nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 @media(max-width:940px){.calc.in-doc{grid-column:1}}
+.tema table.wrap td:last-child,.tema table.wrap th:last-child{text-align:left;white-space:normal;font-weight:400;width:44%}
