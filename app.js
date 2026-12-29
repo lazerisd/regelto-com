@@ -183,9 +183,9 @@ if ($('sum')) {
   run();
 }
 
-/* Suma nuo šios dienos vidurnakčio Vilniaus laiku: 9 mln. € per metus, padalyta tolygiai */
+/* Suma nuo šios dienos vidurnakčio Vilniaus laiku: 8 mln. € per metus, padalyta tolygiai */
 if ($('today')) {
-  const show = roll($('today'), 5, {even: 1}), rate = 9e6 / (365 * 86400);
+  const show = roll($('today'), 5, {even: 1}), rate = 8e6 / (365 * 86400);
   const tf = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Vilnius', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
   const tick = () => {
     const [h, m, s] = tf.format(new Date()).split(':').map(Number), sec = h * 3600 + m * 60 + s;
@@ -247,3 +247,24 @@ document.querySelectorAll('.logo').forEach(l => {
   l.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') hop(); });
   l.addEventListener('focus', () => { if (l.matches(':focus-visible')) hop(); });
 });
+
+/* Temų skaičiuoklės */
+const kws = t => { t = t.replace(/\s/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)) t = t.replace(/\./g, ''); return Math.min(99999, Math.max(0, parseFloat(t.replace(',', '.')) || 0)); };
+const k1 = n => n.toLocaleString('lt-LT', {maximumFractionDigits: 1});
+if ($('vS')) {
+  const show = roll($('vS'), 6), run = () => {
+    const a = kws($('vL').value), b = kws($('vM').value), over = Math.max(0, Math.round((b - a) * 10) / 10);
+    show(a && b ? over * 9.15 : 0);
+    $('vSSay').textContent = !a || !b ? 'Įrašykite abu skaičius' : over ? 'Tiek papildomai mokate už tą mėnesį' : 'Leistinosios galios neviršijote';
+    $('vSMore').textContent = !a || !b ? 'Juos rasite sąskaitoje arba ESO savitarnoje.' : over ? `Viršyta ${k1(over)} kW x 9,15 €, be PVM.` : `Iki ribos liko ${k1(Math.max(0, a - b))} kW. ` + (a - b >= a * .3 ? 'Jei taip visus metus, dalies galios galbūt nereikia.' : 'Atsarga nedidelė, todėl mažinti galios nesiūlome.');
+  };
+  ['vL', 'vM'].forEach(i => $(i).addEventListener('input', run)); run();
+}
+if ($('mS')) {
+  const show = roll($('mS'), 7), run = () => {
+    const k = kws($('mK').value); show(k * KW_YEAR);
+    $('mSSay').textContent = k ? 'Tiek per metus nebemokėtumėte' : 'Įrašykite kilovatus';
+    $('mSMore').textContent = k ? `${k1(k)} kW x 3,05 € x 12 mėnesių, be PVM.` : 'Dabartinė galia minus nauja.';
+  };
+  $('mK').addEventListener('input', run); run();
+}
